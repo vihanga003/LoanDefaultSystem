@@ -1,0 +1,129 @@
+﻿@model LoanDefaultSystem.Models.BankCustomer
+@{
+    ViewBag.Title = "My Profile";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">My Profile</h1>
+            <p class="text-white-50">Update your personal and financial information</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <form method="post" asp-action="UpdateProfile">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input asp-for="FullName" class="form-control" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" readonly />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <hr />
+                    <h5>Employment Information</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Annual Income ($)</label>
+                            <input asp-for="AnnualIncome" type="number" step="0.01" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Job Title</label>
+                            <input asp-for="JobTitle" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Company Name</label>
+                            <input asp-for="CompanyName" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Employment Type</label>
+                            <select asp-for="EmploymentType" class="form-select">
+                                <option>Full-time</option>
+                                <option>Part-time</option>
+                                <option>Self-employed</option>
+                                <option>Unemployed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Marital Status</label>
+                            <select asp-for="MaritalStatus" class="form-select">
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Divorced</option>
+                                <option>Widowed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Number of Dependents</label>
+                            <input asp-for="NumberOfDependents" type="number" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <strong>Your Credit Score Band:</strong> @Model.CreditScoreBand
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4">
+                <h5>Account Status</h5>
+                <hr />
+                <div class="text-center">
+                    <div class="display-4">
+                        @if (Model.HasBankAccount)
+                        {
+                            <i class="bi bi-check-circle text-success"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-x-circle text-danger"></i>
+                        }
+                    </div>
+                    <p>Bank Account Linked: @(Model.HasBankAccount ? "Yes" : "No")</p>
+                    <p>Verification Status: @(Model.IsVerified ? "Verified" : "Pending")</p>
+                    <p>Approval Status: @(Model.IsApproved ? "Approved" : "Pending")</p>
+                </div>
+                <hr />
+                <div class="text-center">
+                    <strong>Credit Score:</strong>
+                    <span class="badge bg-@(Model.CreditScoreBand == "Excellent" ? "success" : Model.CreditScoreBand == "Poor" ? "danger" : "warning") fs-6">
+                        @Model.CreditScoreBand
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

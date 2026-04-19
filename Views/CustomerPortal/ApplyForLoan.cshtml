@@ -1,0 +1,144 @@
+﻿@{
+    ViewBag.Title = "Apply for Loan";
+    var suggestedRate = ViewBag.SuggestedRate as decimal?;
+    var customer = ViewBag.Customer as LoanDefaultSystem.Models.BankCustomer;
+
+    string displayIncome = "0";
+    string displayMaxEligible = "0";
+    string displaySuggestedRate = "12.50";
+
+    if (customer != null)
+    {
+        displayIncome = customer.AnnualIncome.ToString("N0");
+        displayMaxEligible = (customer.AnnualIncome * 3).ToString("N0");
+    }
+
+    if (suggestedRate.HasValue)
+    {
+        displaySuggestedRate = suggestedRate.Value.ToString("F2");
+    }
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Apply for Loan</h1>
+            <p class="text-white-50">Fill the form to submit your loan application</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card p-4">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Loan Amount (LKR) *</label>
+                        <input type="number" name="loanAmount" id="loanAmount" class="form-control" step="0.01" required min="10000" />
+                        <small class="text-muted">Min: Rs 10,000 | Max: 3x Annual Income</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Loan Term (Months)</label>
+                        <select name="loanTermMonths" id="loanTerm" class="form-select" required>
+                            <option value="12">12 months (1 year)</option>
+                            <option value="24">24 months (2 years)</option>
+                            <option value="36">36 months (3 years)</option>
+                            <option value="48">48 months (4 years)</option>
+                            <option value="60">60 months (5 years)</option>
+                            <option value="84">84 months (7 years)</option>
+                            <option value="120">120 months (10 years)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Loan Purpose</label>
+                        <select name="loanPurpose" class="form-select" required>
+                            <option value="Home">Home Purchase</option>
+                            <option value="Auto">Vehicle Purchase</option>
+                            <option value="Education">Education</option>
+                            <option value="Business">Business</option>
+                            <option value="Personal">Personal</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Suggested Interest Rate:</strong> @displaySuggestedRate%
+                    </div>
+
+                    <div id="emiResult" class="alert alert-secondary" style="display: none;"></div>
+
+                    <button type="submit" class="btn btn-primary w-100">Submit Application</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h5>Your Profile</h5>
+                <hr />
+                <table class="table">
+                    <tr>
+                        <th>Annual Income:</th>
+                        <td>Rs @displayIncome</td>
+                    </tr>
+                    <tr>
+                        <th>Employment:</th>
+                        <td>@(customer?.EmploymentType ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <th>Credit Score:</th>
+                        <td>@(customer?.CreditScoreBand ?? "Fair")</td>
+                    </tr>
+                </table>
+                <div class="alert alert-warning">
+                    <strong>Maximum Eligible:</strong> Rs @displayMaxEligible
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const amountInput = document.getElementById('loanAmount');
+    const termSelect = document.getElementById('loanTerm');
+    const rateValue = @displaySuggestedRate;
+
+    function calculateEMI() {
+        const amount = parseFloat(amountInput.value);
+        const term = parseInt(termSelect.value);
+        const rate = rateValue;
+
+        if (isNaN(amount) || isNaN(term) || amount <= 0) return;
+
+        const monthlyRate = rate / 12 / 100;
+        let emi = amount * monthlyRate * Math.pow(1 + monthlyRate, term) / (Math.pow(1 + monthlyRate, term) - 1);
+        if (isNaN(emi)) emi = amount / term;
+
+        const totalPayment = emi * term;
+        const totalInterest = totalPayment - amount;
+
+        const emiDiv = document.getElementById('emiResult');
+        emiDiv.style.display = 'block';
+        emiDiv.innerHTML = '<strong>EMI Calculation:</strong><br />' +
+            'Monthly EMI: Rs ' + emi.toFixed(2) + '<br />' +
+            'Total Payment: Rs ' + totalPayment.toFixed(2) + '<br />' +
+            'Total Interest: Rs ' + totalInterest.toFixed(2);
+    }
+
+    if (amountInput) {
+        amountInput.addEventListener('input', calculateEMI);
+    }
+    if (termSelect) {
+        termSelect.addEventListener('change', calculateEMI);
+    }
+    calculateEMI();
+</script>

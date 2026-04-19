@@ -1,0 +1,102 @@
+﻿@model LoanDefaultSystem.Models.BankCustomer
+@{
+    ViewBag.Title = "Register Customer";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Register New Customer</h1>
+            <p class="text-white-50">Add customer details to the system</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <div class="card p-4">
+        <form method="post">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Full Name *</label>
+                    <input asp-for="FullName" class="form-control" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email Address *</label>
+                    <input asp-for="Email" type="email" class="form-control" required />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Date of Birth</label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Annual Income (LKR) *</label>
+                    <input asp-for="AnnualIncome" type="number" step="0.01" class="form-control" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Job Title</label>
+                    <input asp-for="JobTitle" class="form-control" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Company Name</label>
+                    <input asp-for="CompanyName" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Employment Type *</label>
+                    <select asp-for="EmploymentType" class="form-select" required>
+                        <option value="">Select...</option>
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                        <option>Self-employed</option>
+                        <option>Unemployed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Marital Status *</label>
+                    <select asp-for="MaritalStatus" class="form-select" required>
+                        <option value="">Select...</option>
+                        <option>Single</option>
+                        <option>Married</option>
+                        <option>Divorced</option>
+                        <option>Widowed</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Number of Dependents</label>
+                    <input asp-for="NumberOfDependents" type="number" class="form-control" value="0" />
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Temporary Password:</strong> The customer can login with email and password: <strong>Temp@123</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Register Customer</button>
+        </form>
+    </div>
+</div>

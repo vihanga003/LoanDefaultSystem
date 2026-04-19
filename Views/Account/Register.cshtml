@@ -1,0 +1,127 @@
+﻿@{
+    ViewBag.Title = "Register";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Customer Registration - Loan Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 10px 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .section-title {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <div class="text-center mb-4">
+                        <h2>Customer Registration</h2>
+                        <p class="text-muted">Create your account to apply for loans</p>
+                    </div>
+
+                    @if (TempData["Message"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Message"]</div>
+                    }
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form method="post">
+                        <div class="section-title"><i class="bi bi-person"></i> Personal Information</div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label>Full Name *</label><input type="text" name="fullName" class="form-control" required /></div>
+                            <div class="col-md-6 mb-3"><label>Email Address *</label><input type="email" name="email" class="form-control" required /></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label>Phone Number</label><input type="text" name="phoneNumber" class="form-control" /></div>
+                            <div class="col-md-6 mb-3"><label>Date of Birth</label><input type="date" name="dateOfBirth" class="form-control" /></div>
+                        </div>
+                        <div class="mb-3"><label>Address</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+
+                        <div class="section-title"><i class="bi bi-briefcase"></i> Employment Information</div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label>Annual Income (LKR) *</label><input type="number" name="annualIncome" class="form-control" step="0.01" required /></div>
+                            <div class="col-md-6 mb-3"><label>Job Title</label><input type="text" name="jobTitle" class="form-control" /></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label>Company Name</label><input type="text" name="companyName" class="form-control" /></div>
+                            <div class="col-md-6 mb-3">
+                                <label>Employment Type *</label>
+                                <select name="employmentType" class="form-select" required>
+                                    <option value="">Select...</option>
+                                    <option>Full-time</option>
+                                    <option>Part-time</option>
+                                    <option>Self-employed</option>
+                                    <option>Unemployed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Marital Status *</label>
+                                <select name="maritalStatus" class="form-select" required>
+                                    <option value="">Select...</option>
+                                    <option>Single</option>
+                                    <option>Married</option>
+                                    <option>Divorced</option>
+                                    <option>Widowed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3"><label>Number of Dependents</label><input type="number" name="numberOfDependents" class="form-control" value="0" /></div>
+                        </div>
+
+                        <div class="section-title"><i class="bi bi-lock"></i> Security</div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label>Password *</label><input type="password" name="password" class="form-control" required /></div>
+                            <div class="col-md-6 mb-3"><label>Confirm Password *</label><input type="password" name="confirmPassword" class="form-control" required /></div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Register Account</button>
+                        <p class="text-center mt-3">Already have an account? <a href="/Account/Login">Login here</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

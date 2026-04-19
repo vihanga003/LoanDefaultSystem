@@ -1,0 +1,192 @@
+﻿@model List<LoanDefaultSystem.Models.BankRate>
+@{
+    ViewBag.Title = "Manage Bank Rates";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Manage Bank Rates</h1>
+            <p class="text-white-50">Update loan, FD, and savings account interest rates</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Current Rates Cards -->
+    <div class="row mb-4">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var rate in Model.Where(r => r.IsActive))
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">@rate.RateType - @rate.Category</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="text-muted small">Interest Rate</label>
+                                    <div class="input-group">
+                                        <input type="number" id="rate_@rate.Id" value="@rate.InterestRate.ToString("F2")" step="0.1" class="form-control" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="text-muted small">Senior Rate</label>
+                                    <div class="input-group">
+                                        <input type="number" id="senior_@rate.Id" value="@rate.SeniorCitizenRate.ToString("F2")" step="0.1" class="form-control" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <label class="text-muted small">Effective From</label>
+                                    <p class="mb-0">@rate.EffectiveFrom.ToString("MMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <button class="btn btn-sm btn-primary" onclick="updateRate(@rate.Id)">
+                                        <i class="bi bi-save"></i> Update
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deactivateRate(@rate.Id)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> No rates found. Add your first rate below.
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Add New Rate Section -->
+    <div class="card p-4">
+        <h5><i class="bi bi-plus-circle"></i> Add New Rate</h5>
+        <hr />
+        <form method="post" asp-action="AddRate">
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Rate Type *</label>
+                    <select name="RateType" class="form-select" required>
+                        <option value="">Select Type</option>
+                        <option value="Loan">Loan</option>
+                        <option value="FD">Fixed Deposit</option>
+                        <option value="Savings">Savings Account</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category *</label>
+                    <input type="text" name="Category" class="form-control" required placeholder="e.g., Personal, Home" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Interest Rate (%) *</label>
+                    <input type="number" name="InterestRate" step="0.1" class="form-control" required placeholder="12.5" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Senior Rate (%) *</label>
+                    <input type="number" name="SeniorCitizenRate" step="0.1" class="form-control" required placeholder="11.5" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-save"></i> Add Rate
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateRate(id) {
+        var interestRate = document.getElementById('rate_' + id).value;
+        var seniorRate = document.getElementById('senior_' + id).value;
+
+        if (!interestRate || interestRate <= 0) {
+            alert('Please enter a valid interest rate');
+            return;
+        }
+
+        fetch('/Admin/UpdateBankRate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({
+                id: id,
+                interestRate: parseFloat(interestRate),
+                seniorCitizenRate: parseFloat(seniorRate)
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Rate updated successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating rate');
+        });
+    }
+
+    function deactivateRate(id) {
+        if (confirm('Are you sure you want to deactivate this rate?')) {
+            fetch('/Admin/DeactivateRate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify({ id: id })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Rate deactivated successfully');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deactivating rate');
+            });
+        }
+    }
+</script>

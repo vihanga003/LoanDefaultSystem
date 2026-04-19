@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "Search Credit History";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Search Customer Credit History</h1>
+            <p class="text-white-50">Enter customer email to view or create credit history</p>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card p-4">
+        <form method="post" asp-action="Search">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Customer Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="customer@example.com" required value="@ViewBag.SearchEmail" />
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Full Name (for new records)</label>
+                    <input type="text" name="fullName" class="form-control" placeholder="Customer full name" value="@ViewBag.SearchFullName" />
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (ViewBag.NotFound == true)
+    {
+        <div class="card p-4 mt-4">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No credit history found for <strong>@ViewBag.SearchEmail</strong>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <a href="/CreditHistory/Create" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Create New Credit History
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="/CreditHistory/Search" class="btn btn-secondary w-100">
+                        <i class="bi bi-arrow-repeat"></i> Try Another Email
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

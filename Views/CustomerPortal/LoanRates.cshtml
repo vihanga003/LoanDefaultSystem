@@ -1,0 +1,51 @@
+﻿@model List<LoanDefaultSystem.Models.BankRate>
+@{
+    ViewBag.Title = "Loan Rates";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Loan & Banking Rates</h1>
+            <p class="text-white-50">Current interest rates offered by the bank</p>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var rate in Model)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">@rate.Category</h5>
+                            <small>@rate.RateType</small>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <span class="display-4 fw-bold text-primary">@rate.InterestRate.ToString("F1")%</span>
+                                <span class="text-muted">p.a.</span>
+                            </div>
+                            <div class="alert alert-info">
+                                <small>Senior Citizen Rate</small>
+                                <h4 class="mb-0">@rate.SeniorCitizenRate.ToString("F1")%</h4>
+                            </div>
+                            <div class="text-muted">
+                                <small>Effective from: @rate.EffectiveFrom.ToString("MMM dd, yyyy")</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> No loan rates available at the moment.
+                </div>
+            </div>
+        }
+    </div>
+</div>

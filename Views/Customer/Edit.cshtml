@@ -1,0 +1,85 @@
+﻿@model LoanDefaultSystem.Models.CreditHistory
+@{
+    ViewBag.Title = "Edit Customer";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Edit Customer Information</h1>
+            <p class="text-white-50">Update customer credit history</p>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <form method="post" asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="CreatedAt" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CustomerFullName" class="form-label">Full Name *</label>
+                    <input asp-for="CustomerFullName" class="form-control" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CustomerEmail" class="form-label">Email Address *</label>
+                    <input asp-for="CustomerEmail" type="email" class="form-control" required />
+                </div>
+            </div>
+
+            <hr />
+            <h5>Credit History Information</h5>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label asp-for="CreditScoreBand" class="form-label">Credit Score Band</label>
+                    <select asp-for="CreditScoreBand" class="form-select">
+                        <option value="Excellent">Excellent (750+)</option>
+                        <option value="Very Good">Very Good (700-749)</option>
+                        <option value="Good">Good (650-699)</option>
+                        <option value="Fair">Fair (600-649)</option>
+                        <option value="Poor">Poor (Below 600)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="TotalLoansTaken" class="form-label">Total Loans Taken</label>
+                    <input asp-for="TotalLoansTaken" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="ActiveLoans" class="form-label">Active Loans</label>
+                    <input asp-for="ActiveLoans" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="DefaultedLoans" class="form-label">Defaulted Loans</label>
+                    <input asp-for="DefaultedLoans" type="number" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="TotalSanctionedAmount" class="form-label">Total Sanctioned Amount ($)</label>
+                    <input asp-for="TotalSanctionedAmount" type="number" step="0.01" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="TotalOutstandingAmount" class="form-label">Total Outstanding Amount ($)</label>
+                    <input asp-for="TotalOutstandingAmount" type="number" step="0.01" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="OnTimePayments" class="form-label">On-Time Payments</label>
+                    <input asp-for="OnTimePayments" type="number" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LatePaymentsCount" class="form-label">Late Payments</label>
+                    <input asp-for="LatePaymentsCount" type="number" class="form-control" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="/Customer/Details/@Model.Id" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

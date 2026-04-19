@@ -1,0 +1,185 @@
+﻿@model LoanDefaultSystem.Models.LoanApplicationRequest
+@{
+    ViewBag.Title = "Track Application";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="page-title">Track Loan Application</h1>
+            <p class="page-subtitle">Application #@Model.Id</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Application Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="step @(Model.Status != "Pending" ? "completed" : "active")">
+                            <div class="circle">1</div>
+                            <div class="content">
+                                <strong>Application Submitted</strong>
+                                <div>@Model.AppliedDate.ToString("MMM dd, yyyy HH:mm")</div>
+                            </div>
+                        </div>
+
+                        <div class="step @(Model.Status == "Under Review" ? "active" : Model.Status == "Approved" || Model.Status == "Rejected" ? "completed" : "")">
+                            <div class="circle">2</div>
+                            <div class="content">
+                                <strong>Under Review</strong>
+                                <div>Credit officer is reviewing your application</div>
+                            </div>
+                        </div>
+
+                        <div class="step @(Model.Status == "Approved" ? "completed" : Model.Status == "Rejected" ? "rejected" : "")">
+                            <div class="circle">3</div>
+                            <div class="content">
+                                <strong>Final Decision</strong>
+                                <div>
+                                    @if (Model.Status == "Approved")
+                                    {
+                                        <span class="text-success">Approved! Interest Rate: @Model.SuggestedInterestRate.ToString("F2")%</span>
+                                    }
+                                    else if (Model.Status == "Rejected")
+                                    {
+                                        <span class="text-danger">Rejected: @Model.RejectionReason</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Waiting for decision</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Application Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr><th>Loan Amount:</th><td>Rs @Model.LoanAmount.ToString("N0")</td</tr>
+                        <tr><th>Interest Rate:</th>
+                            <td>
+                                @if (Model.Status == "Approved")
+                                {
+                                    <span class="badge bg-success fs-6">@Model.SuggestedInterestRate.ToString("F2")%</span>
+                                }
+                                else
+                                {
+                                    <span>@Model.SuggestedInterestRate.ToString("F2")% (Proposed)</span>
+                                }
+                             </td
+                         </tr>
+                        <tr><th>Monthly EMI:</th><td>Rs @Model.MonthlyEMI.ToString("N2")</td</tr>
+                        <tr><th>Loan Term:</th><td>@Model.LoanTermMonths months</td</tr>
+                        <tr><th>Purpose:</th><td>@Model.LoanPurpose</td</tr>
+                        <tr><th>Applied Date:</th><td>@Model.AppliedDate.ToString("MMM dd, yyyy")</td</tr>
+                        @if (Model.Status == "Approved" && Model.ApprovedDate.HasValue)
+                        {
+                            <tr><th>Approved Date:</th><td>@Model.ApprovedDate.Value.ToString("MMM dd, yyyy")</td</tr>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.OfficerNotes))
+                        {
+                            <tr><th>Officer Notes:</th><td>@Model.OfficerNotes</td</tr>
+                        }
+                    </table>
+
+                    @if (Model.Status == "Approved")
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> Your loan has been approved at @Model.SuggestedInterestRate.ToString("F2")% interest rate!
+                        </div>
+                    }
+                    else if (Model.Status == "Rejected")
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> Your application was rejected.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-clock"></i> Your application is being processed.
+                        </div>
+                    }
+
+                    <a href="/CustomerPortal/Messages" class="btn btn-outline-primary w-100 mt-3">
+                        <i class="bi bi-chat"></i> Message Credit Officer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline:before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .step {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .step .circle {
+        position: absolute;
+        left: -30px;
+        top: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #dee2e6;
+        text-align: center;
+        line-height: 26px;
+        font-weight: bold;
+        font-size: 12px;
+    }
+
+    .step.completed .circle {
+        background: #28a745;
+        border-color: #28a745;
+        color: white;
+    }
+
+    .step.active .circle {
+        background: #4361ee;
+        border-color: #4361ee;
+        color: white;
+    }
+
+    .step.rejected .circle {
+        background: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+
+    .step .content {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        margin-left: 10px;
+    }
+</style>

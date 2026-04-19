@@ -1,0 +1,158 @@
+﻿@model List<LoanDefaultSystem.Controllers.ReportViewModel>
+@{
+    ViewBag.Title = "Admin Reports";
+    var currencies = ViewBag.Currencies as List<string> ?? new List<string>();
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Admin Reports</h1>
+            <p class="text-white-50">Download prediction reports with filters</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <h3>@ViewBag.HighCount</h3>
+                <small>High Risk</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+                <h3>@ViewBag.MediumCount</h3>
+                <small>Medium Risk</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <h3>@ViewBag.LowCount</h3>
+                <small>Low Risk</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h3>@ViewBag.TotalCount</h3>
+                <small>Total Reports</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <h5><i class="bi bi-funnel"></i> Filter Reports</h5>
+        <hr />
+        <form method="get" asp-action="Reports">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Risk Level</label>
+                    <select name="riskLevel" class="form-select">
+                        <option value="">All</option>
+                        <option value="High" selected="@(ViewBag.RiskLevel == "High")">High Risk</option>
+                        <option value="Medium" selected="@(ViewBag.RiskLevel == "Medium")">Medium Risk</option>
+                        <option value="Low" selected="@(ViewBag.RiskLevel == "Low")">Low Risk</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Currency</label>
+                    <select name="currency" class="form-select">
+                        <option value="">All Currencies</option>
+                        @foreach (var c in currencies)
+                        {
+                            <option value="@c" selected="@(ViewBag.Currency == c)">@c</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Apply Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5><i class="bi bi-table"></i> Prediction Reports</h5>
+            <form method="post" asp-action="DownloadReport">
+                <input type="hidden" name="riskLevel" value="@ViewBag.RiskLevel" />
+                <input type="hidden" name="fromDate" value="@ViewBag.FromDate" />
+                <input type="hidden" name="toDate" value="@ViewBag.ToDate" />
+                <input type="hidden" name="currency" value="@ViewBag.Currency" />
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-download"></i> Download CSV
+                </button>
+            </form>
+        </div>
+        <hr />
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Date</th>
+                            <th>Currency</th>
+                            <th>Result</th>
+                            <th>Probability</th>
+                            <th>Risk Level</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var riskClass = item.RiskLevel == "High" ? "danger" : (item.RiskLevel == "Medium" ? "warning" : "success");
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.UserName<br /><small class="text-muted">@item.UserEmail</small></td>
+                                <td>@item.PredictionDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                <td>@(item.Currency ?? "USD")</td>
+                                <td>
+                                    @if (item.Result == 1)
+                                    {
+                                        <span class="badge bg-danger">Default</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Safe</span>
+                                    }
+                                </td>
+                                <td>@((item.Probability * 100).ToString("F1"))%</td>
+                                <td><span class="badge bg-@riskClass">@item.RiskLevel</span></td>
+                                <td>
+                                    <form method="post" action="/Report/DownloadPredictionReport" style="display:inline;">
+                                        <input type="hidden" name="predictionId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-download"></i> Report
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">No reports found</h4>
+                <p class="text-muted">Try changing filter criteria</p>
+            </div>
+        }
+    </div>
+</div>

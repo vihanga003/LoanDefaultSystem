@@ -1,0 +1,99 @@
+﻿@model List<LoanDefaultSystem.Models.CreditHistory>
+@{
+    ViewBag.Title = "Credit History";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Credit History Records</h1>
+            <p class="text-white-50">Manage customer credit history</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="/CreditHistory/Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Credit History
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="/CreditHistory/Search" class="btn btn-outline-info">
+                <i class="bi bi-search"></i> Search Customer
+            </a>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Credit Score</th>
+                        <th>Total Loans</th>
+                        <th>Active Loans</th>
+                        <th>Defaults</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.CustomerFullName</td>
+                            <td>@item.CustomerEmail</td>
+                            <td>
+                                @if (item.CreditScoreBand == "Excellent")
+                                {
+                                    <span class="badge bg-success">Excellent</span>
+                                }
+                                else if (item.CreditScoreBand == "Very Good")
+                                {
+                                    <span class="badge bg-info">Very Good</span>
+                                }
+                                else if (item.CreditScoreBand == "Good")
+                                {
+                                    <span class="badge bg-primary">Good</span>
+                                }
+                                else if (item.CreditScoreBand == "Fair")
+                                {
+                                    <span class="badge bg-warning">Fair</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Poor</span>
+                                }
+                            </td>
+                            <td>@item.TotalLoansTaken</td>
+                            <td>@item.ActiveLoans</td>
+                            <td>@item.DefaultedLoans</td>
+                            <td>
+                                <a href="/CreditHistory/Details/@item.Id" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="/CreditHistory/Edit/@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="/CreditHistory/Delete/@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

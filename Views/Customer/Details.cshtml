@@ -1,0 +1,140 @@
+﻿@model LoanDefaultSystem.Models.CreditHistory
+@{
+    ViewBag.Title = "Customer Details";
+    var monthlyDebt = ViewBag.MonthlyDebt ?? 0;
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Customer Details</h1>
+            <p class="text-white-50">Complete customer credit profile</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-person"></i> Personal Information</h5>
+                <hr />
+                <table class="table table-bordered">
+                    <tr>
+                        <th style="width: 40%;">Full Name</th>
+                        <td>@Model.CustomerFullName</td>
+                    </tr>
+                    <tr>
+                        <th>Email Address</th>
+                        <td>@Model.CustomerEmail</td>
+                    </tr>
+                    <tr>
+                        <th>Registered Date</th>
+                        <td>@Model.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                    <tr>
+                        <th>Last Credit Check</th>
+                        <td>@Model.LastCreditCheck.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-credit-card"></i> Credit Score</h5>
+                <hr />
+                <div class="text-center">
+                    @if (Model.CreditScoreBand == "Excellent")
+                    {
+                        <div class="display-1 text-success">A+</div>
+                        <span class="badge bg-success fs-5">Excellent</span>
+                    }
+                    else if (Model.CreditScoreBand == "Very Good")
+                    {
+                        <div class="display-1 text-info">A</div>
+                        <span class="badge bg-info fs-5">Very Good</span>
+                    }
+                    else if (Model.CreditScoreBand == "Good")
+                    {
+                        <div class="display-1 text-primary">B</div>
+                        <span class="badge bg-primary fs-5">Good</span>
+                    }
+                    else if (Model.CreditScoreBand == "Fair")
+                    {
+                        <div class="display-1 text-warning">C</div>
+                        <span class="badge bg-warning fs-5">Fair</span>
+                    }
+                    else
+                    {
+                        <div class="display-1 text-danger">D</div>
+                        <span class="badge bg-danger fs-5">Poor</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <h5><i class="bi bi-pie-chart"></i> Loan Summary</h5>
+                <hr />
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-primary">@Model.TotalLoansTaken</h3>
+                            <small>Total Loans</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-info">@Model.ActiveLoans</h3>
+                            <small>Active Loans</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-success">@Model.OnTimePayments</h3>
+                            <small>On-Time Payments</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <h3 class="text-danger">@Model.DefaultedLoans</h3>
+                            <small>Defaults</small>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="alert alert-info">
+                            <strong>Total Sanctioned Amount:</strong><br />
+                            <h4>$@Model.TotalSanctionedAmount.ToString("N2")</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="alert alert-warning">
+                            <strong>Total Outstanding Amount:</strong><br />
+                            <h4>$@Model.TotalOutstandingAmount.ToString("N2")</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-secondary">
+                            <strong>Estimated Monthly Debt Payment:</strong><br />
+                            <h3>$@monthlyDebt.ToString("N2")</h3>
+                            <small>This amount will be used in DTI calculation when predicting loans</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 text-end">
+        <a href="/Customer/Edit/@Model.Id" class="btn btn-warning">Edit Customer</a>
+        <a href="/Customer/Index" class="btn btn-secondary">Back to List</a>
+        <a href="/Prediction/Predict?email=@Model.CustomerEmail" class="btn btn-primary">Make Prediction</a>
+    </div>
+</div>

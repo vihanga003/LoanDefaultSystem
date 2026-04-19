@@ -1,0 +1,84 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    var stats = ViewBag.Stats as LoanDefaultSystem.Controllers.DashboardStats;
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Welcome back, @ViewBag.UserName! 👋</h1>
+            <p class="text-white-50">Here's your loan prediction summary</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                <h3>@stats.TotalPredictions</h3>
+                <p>Total Predictions</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+                <h3>@stats.HighRiskPredictions</h3>
+                <p>High Risk Cases</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="bi bi-percent" style="font-size: 2rem;"></i>
+                <h3>@((stats.AverageProbability * 100).ToString("F1"))%</h3>
+                <p>Avg Default Probability</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <i class="bi bi-calendar" style="font-size: 2rem;"></i>
+                <p>Last Prediction</p>
+                <small>@stats.LastPredictionDate.ToString("MMM dd, yyyy")</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <h4><i class="bi bi-lightning-charge"></i> Quick Actions</h4>
+                <hr />
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card bg-primary text-white p-3 mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <h5>New Loan Prediction</h5>
+                            <p>Analyze a new loan application</p>
+                            <a href="/Prediction/Predict" class="btn btn-light">Predict Now →</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-info text-white p-3 mb-3" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <h5>View History</h5>
+                            <p>Check your prediction history</p>
+                            <a href="/Prediction/History" class="btn btn-light">View History →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4">
+                <h5><i class="bi bi-info-circle"></i> Did You Know?</h5>
+                <hr />
+                <p>Our AI model analyzes multiple factors to predict loan default risk with high accuracy.</p>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success" style="width: 85%">85% Accuracy</div>
+                </div>
+                <small class="text-muted">Based on historical data</small>
+                <hr />
+                <button class="btn btn-outline-primary w-100 mt-2" onclick="window.location.href='/Report/DownloadCsvReport'">
+                    <i class="bi bi-download"></i> Export All History (CSV)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+﻿@{
+    ViewBag.Title = "Payment History Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Payment History Dashboard</h1>
+            <p class="text-white-50">Monthly payment tracking and credit behavior analysis</p>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <h5><i class="bi bi-search"></i> Search Customer</h5>
+        <hr />
+        <form method="get" asp-action="PaymentHistory">
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Customer Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="Enter customer email" required value="@ViewBag.SearchEmail" />
+                </div>
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> View Payment History
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (ViewBag.HasData == true)
+    {
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h3>@ViewBag.TotalPaid.ToString("N0")</h3>
+                    <small>Total Paid (LKR)</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <h3>@ViewBag.OnTimeCount</h3>
+                    <small>On-Time Payments</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+                    <h3>@ViewBag.LateCount</h3>
+                    <small>Late Payments</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center p-3" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                    <h3>@ViewBag.MissedCount</h3>
+                    <small>Missed Payments</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <h5><i class="bi bi-bar-chart"></i> Monthly Payment Bar Chart</h5>
+                    <hr />
+                    <canvas id="paymentBarChart" style="max-height: 400px;"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <h5><i class="bi bi-pie-chart"></i> Payment Status Distribution</h5>
+                    <hr />
+                    <canvas id="statusChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+            <h5><i class="bi bi-table"></i> Monthly Payment Details</h5>
+            <hr />
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                        <tr><th>Month</th><th>Payment Amount</th><th>Status</th><th>Due Date</th><th>Paid Date</th><th>Days Late</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < ViewBag.Months.Count; i++)
+                        {
+                            var status = ViewBag.Statuses[i];
+                            var statusClass = status == "On Time" ? "success" : (status == "Late" ? "warning" : "danger");
+                            <tr>
+                                <td>@ViewBag.Months[i]</td>
+                                <td>LKR @ViewBag.Payments[i].ToString("N2")</td>
+                                <td><span class="badge bg-@statusClass">@status</span></td>
+                                <td>@ViewBag.DueDates[i]</td>
+                                <td>@ViewBag.PaidDates[i]</td>
+                                <td>@ViewBag.DaysLate[i]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card p-4 mt-4">
+            <h5><i class="bi bi-star"></i> Payment Performance Summary</h5>
+            <hr />
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="alert alert-info">
+                        <strong>Payment Reliability Score:</strong> @ViewBag.ReliabilityScore%<br />
+                        <small>Based on on-time payment history</small>
+                        <div class="progress mt-2">
+                            <div class="progress-bar bg-success" style="width: @ViewBag.ReliabilityScore%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-warning">
+                        <strong>Average Payment:</strong> LKR @ViewBag.AveragePayment.ToString("N2")<br />
+                        <strong>Highest Payment:</strong> LKR @ViewBag.HighestPayment.ToString("N2")
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (ViewBag.Searched == true)
+    {
+        <div class="card p-4">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> No payment history found for @ViewBag.SearchEmail
+            </div>
+            <a href="/CreditHistory/Create" class="btn btn-primary mt-3">Add Credit History</a>
+        </div>
+    }
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    @if (ViewBag.HasData == true)
+    {
+            <text>
+            var months = @Html.Raw(Json.Serialize(ViewBag.Months));
+            var payments = @Html.Raw(Json.Serialize(ViewBag.Payments));
+            var statuses = @Html.Raw(Json.Serialize(ViewBag.Statuses));
+
+            var barColors = statuses.map(s => s == 'On Time' ? '#28a745' : (s == 'Late' ? '#ffc107' : '#dc3545'));
+
+            var ctx1 = document.getElementById('paymentBarChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Monthly Payment (LKR)',
+                        data: payments,
+                        backgroundColor: barColors,
+                        borderColor: '#667eea',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: function(context) { return 'LKR ' + context.raw.toFixed(2); } } }
+                    },
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount (LKR)' } } }
+                }
+            });
+
+            var ctx2 = document.getElementById('statusChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['On Time', 'Late', 'Missed'],
+                    datasets: [{
+                        data: [@ViewBag.OnTimeCount, @ViewBag.LateCount, @ViewBag.MissedCount],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+            </text>
+    }
+</script>

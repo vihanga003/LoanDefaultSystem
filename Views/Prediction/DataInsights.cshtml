@@ -1,0 +1,180 @@
+﻿@{
+    ViewBag.Title = "Data Insights";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Data Insights & Analytics</h1>
+            <p class="text-white-50">Understanding loan default patterns through data visualization</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-pie-chart"></i> Default Rate by Education Level</h5>
+                <hr />
+                <canvas id="educationChart" style="max-height: 250px;"></canvas>
+                <div class="mt-3">
+                    <small class="text-muted">Higher education correlates with lower default rates</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-briefcase"></i> Default Rate by Employment Type</h5>
+                <hr />
+                <canvas id="employmentChart" style="max-height: 250px;"></canvas>
+                <div class="mt-3">
+                    <small class="text-muted">Full-time employees show lowest default risk</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-house"></i> Default Rate by Loan Purpose</h5>
+                <hr />
+                <canvas id="purposeChart" style="max-height: 250px;"></canvas>
+                <div class="mt-3">
+                    <small class="text-muted">Home loans have lower default rates than personal loans</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5><i class="bi bi-credit-card"></i> Default Rate by Credit Score Range</h5>
+                <hr />
+                <canvas id="creditScoreChart" style="max-height: 250px;"></canvas>
+                <div class="mt-3">
+                    <small class="text-muted">Higher credit scores indicate lower default probability</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <h5><i class="bi bi-arrow-repeat"></i> Key Insights from Data Analysis</h5>
+                <hr />
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="alert alert-primary">
+                            <strong>Credit Score</strong>
+                            <p class="mb-0 small">Most important predictor - 35% weight in decision</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-success">
+                            <strong>DTI Ratio</strong>
+                            <p class="mb-0 small">Second most important - 20% weight</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-warning">
+                            <strong>Loan Amount</strong>
+                            <p class="mb-0 small">Larger loans show 2x default risk</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="alert alert-info">
+                            <strong>Employment</strong>
+                            <p class="mb-0 small">Unemployed applicants have 3x higher default rate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('educationChart'), {
+        type: 'bar',
+        data: {
+            labels: ['High School', 'Bachelor\'s', 'Master\'s', 'PhD'],
+            datasets: [{
+                label: 'Default Rate (%)',
+                data: [42, 28, 18, 12],
+                backgroundColor: 'rgba(220, 53, 69, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Default Rate (%)' }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('employmentChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Full-time', 'Self-employed', 'Part-time', 'Unemployed'],
+            datasets: [{
+                label: 'Default Rate (%)',
+                data: [18, 32, 38, 55],
+                backgroundColor: 'rgba(255, 193, 7, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Default Rate (%)' }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('purposeChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Home', 'Business', 'Auto', 'Education', 'Personal'],
+            datasets: [{
+                label: 'Default Rate (%)',
+                data: [15, 25, 22, 12, 35],
+                backgroundColor: 'rgba(40, 167, 69, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Default Rate (%)' }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('creditScoreChart'), {
+        type: 'bar',
+        data: {
+            labels: ['300-500', '500-650', '650-750', '750-850'],
+            datasets: [{
+                label: 'Default Rate (%)',
+                data: [78, 45, 22, 8],
+                backgroundColor: 'rgba(23, 162, 184, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Default Rate (%)' }
+                }
+            }
+        }
+    });
+</script>

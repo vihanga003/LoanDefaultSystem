@@ -1,0 +1,340 @@
+﻿@model LoanDefaultSystem.Controllers.LoanApplication
+@{
+    ViewBag.Title = "Loan Prediction";
+    var currencies = ViewBag.Currencies as List<LoanDefaultSystem.Controllers.CurrencyInfo> ?? new List<LoanDefaultSystem.Controllers.CurrencyInfo>();
+    var result = ViewBag.Result as LoanDefaultSystem.Controllers.PredictionResult;
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Loan Default Prediction</h1>
+            <p class="text-white-50">Enter customer email to auto-fill or enter manually</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">@TempData["Success"]</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">@ViewBag.Error</div>
+    }
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Any(m => m.Value.Errors.Any()))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <strong>Please correct the following errors:</strong>
+            <ul>
+                @foreach (var modelState in ViewData.ModelState.Values)
+                {
+                    foreach (var error in modelState.Errors)
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card p-4">
+                <form method="post" id="predictionForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label>Customer Email (Optional)</label>
+                            <input type="email" id="CustomerEmail" name="CustomerEmail" class="form-control" value="@Model?.CustomerEmail" />
+                            <button type="button" class="btn btn-info mt-2" onclick="loadCustomer()">Load Customer Data</button>
+                            <div id="customerInfo" class="mt-2"></div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Currency</label>
+                            <input type="text" class="form-control" value="Sri Lankan Rupee (LKR)" readonly disabled />
+                            <input type="hidden" name="Currency" value="LKR" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Age (18-100) *</label>
+                            <input type="number" id="Age" name="Age" class="form-control" required min="18" max="100" value="@Model?.Age" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Annual Income (LKR) *</label>
+                            <input type="number" id="Income" name="Income" class="form-control" required step="0.01" value="@Model?.Income" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Credit Score (Auto-calculated when fields are filled)</label>
+                            <input type="number" id="CreditScore" name="CreditScore" class="form-control" readonly style="background:#e9ecef;" value="" />
+                            <small class="text-muted">Credit score will appear after filling Age, Income, Employment, Education</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Loan Amount (Min: LKR 1,000, Max: LKR 5,000,000) *</label>
+                            <input type="number" id="LoanAmount" name="LoanAmount" class="form-control" required step="0.01" min="1000" max="5000000" value="@Model?.LoanAmount" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Loan Term (12-360 months) *</label>
+                            <input type="number" id="LoanTerm" name="LoanTerm" class="form-control" required min="12" max="360" value="@Model?.LoanTerm" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Interest Rate (5-25%) *</label>
+                            <input type="number" id="InterestRate" name="InterestRate" class="form-control" required step="0.1" min="5" max="25" value="@Model?.InterestRate" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Employment Type</label>
+                            <select id="EmploymentType" name="EmploymentType" class="form-select">
+                                <option value="">Select Employment Type</option>
+                                <option value="Full-time" selected="@(Model?.EmploymentType == "Full-time")">Full-time</option>
+                                <option value="Part-time" selected="@(Model?.EmploymentType == "Part-time")">Part-time</option>
+                                <option value="Self-employed" selected="@(Model?.EmploymentType == "Self-employed")">Self-employed</option>
+                                <option value="Unemployed" selected="@(Model?.EmploymentType == "Unemployed")">Unemployed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Marital Status</label>
+                            <select id="MaritalStatus" name="MaritalStatus" class="form-select">
+                                <option value="">Select Marital Status</option>
+                                <option value="Single" selected="@(Model?.MaritalStatus == "Single")">Single</option>
+                                <option value="Married" selected="@(Model?.MaritalStatus == "Married")">Married</option>
+                                <option value="Divorced" selected="@(Model?.MaritalStatus == "Divorced")">Divorced</option>
+                                <option value="Widowed" selected="@(Model?.MaritalStatus == "Widowed")">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Education</label>
+                            <select id="Education" name="Education" class="form-select">
+                                <option value="">Select Education</option>
+                                <option value="High School" selected="@(Model?.Education == "High School")">High School</option>
+                                <option value="Bachelor's" selected="@(Model?.Education == "Bachelor's")">Bachelor's</option>
+                                <option value="Master's" selected="@(Model?.Education == "Master's")">Master's</option>
+                                <option value="PhD" selected="@(Model?.Education == "PhD")">PhD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>DTI Ratio (Auto-calculated)</label>
+                            <input type="text" id="DTIRatio" name="DTIRatio" class="form-control" readonly style="background:#e9ecef;" value="" />
+                            <small class="text-muted">DTI will appear after filling Income, Loan Amount, Interest Rate, Loan Term</small>
+                        </div>
+                    </div>
+                    <div id="dtiWarning" class="alert alert-warning" style="display:none;">⚠️ Warning: DTI Ratio exceeds 50%! High risk indicator.</div>
+                    <div id="emiDisplay" class="alert alert-info" style="display:none;">
+                        <strong>EMI Calculation:</strong><br />
+                        Monthly EMI: <span id="emiValue">LKR 0</span><br />
+                        Affordability Ratio: <span id="affordabilityValue">0%</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-predict btn-primary w-100">Predict Loan Default Risk</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-5">
+            @if (result != null)
+            {
+                <div class="card p-4 mb-4 result-@(result.IsDefault ? "default" : "safe")">
+                    <h4><i class="bi bi-clipboard-data"></i> Prediction Result</h4>
+                    <hr />
+                    <div class="text-center">
+                        <div style="font-size: 4rem;">
+                            @if (result.IsDefault)
+                            {
+                                <i class="bi bi-exclamation-octagon"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-check-circle"></i>
+                            }
+                        </div>
+                        <h2 class="mt-3">@(result.IsDefault ? "HIGH RISK" : "LOW RISK")</h2>
+                        <div class="row mt-3">
+                            <div class="col-md-4"><div class="bg-white rounded p-2 text-dark"><small>Probability</small><h4>@((result.Probability * 100).ToString("F1"))%</h4></div></div>
+                            <div class="col-md-4"><div class="bg-white rounded p-2 text-dark"><small>Risk Score</small><h4>@result.RiskScore / 1000</h4></div></div>
+                            <div class="col-md-4"><div class="bg-white rounded p-2 text-dark"><small>Risk Grade</small><h4>@result.RiskGrade</h4></div></div>
+                        </div>
+                        <div class="progress mt-3"><div class="progress-bar @(result.IsDefault ? "bg-danger" : "bg-success")" style="width: @(result.Probability * 100)%">@((result.Probability * 100).ToString("F0"))%</div></div>
+                        <p class="mt-3"><strong>@result.RiskLabel</strong></p>
+                        <p>@result.Message</p>
+                        <div class="alert alert-light mt-3"><small><i class="bi bi-lightbulb"></i> Recommendation: @result.Recommendation</small></div>
+                        <div class="mt-3">
+                            <div class="alert alert-info"><small><strong>Application Summary:</strong><br />Currency: LKR<br />Income: @ViewBag.FormattedIncome<br />Loan Amount: @ViewBag.FormattedLoanAmount</small></div>
+                            <form method="post" action="/Report/DownloadPredictionReport">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="predictionId" value="@ViewBag.PredictionId" />
+                                <button type="submit" class="btn btn-primary w-100">Download Report</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-4 mb-4">
+                    <h5><i class="bi bi-calculator"></i> EMI & Affordability Analysis</h5>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6"><div class="text-center p-3 bg-light rounded"><small>Monthly EMI</small><h4 class="text-primary">LKR @ViewBag.EMI?.ToString("N2")</h4></div></div>
+                        <div class="col-md-6"><div class="text-center p-3 bg-light rounded"><small>Monthly Income</small><h4 class="text-success">LKR @ViewBag.MonthlyIncome?.ToString("N2")</h4></div></div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between"><small>EMI / Income Ratio</small><small class="fw-bold">@ViewBag.AffordabilityRatio?.ToString("F1")%</small></div>
+                        <div class="progress mt-1"><div class="progress-bar @(ViewBag.AffordabilityRatio > 50 ? "bg-danger" : ViewBag.AffordabilityRatio > 40 ? "bg-warning" : "bg-success")" style="width: @Math.Min(ViewBag.AffordabilityRatio ?? 0, 100)%"></div></div>
+                        <div class="mt-2"><span class="badge @(ViewBag.AffordabilityRatio <= 30 ? "bg-success" : ViewBag.AffordabilityRatio <= 50 ? "bg-warning" : "bg-danger")">@ViewBag.AffordabilityStatus</span><small class="text-muted ms-2">Total Interest: LKR @ViewBag.TotalInterest?.ToString("N2")</small></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Check if all required fields have values
+    function hasValidData() {
+        var age = document.getElementById('Age').value;
+        var income = document.getElementById('Income').value;
+        var employment = document.getElementById('EmploymentType').value;
+        var education = document.getElementById('Education').value;
+
+        return age && age > 0 && income && income > 0 && employment && education;
+    }
+
+    function calculateCreditScore() {
+        // Only calculate if we have valid data
+        if (!hasValidData()) {
+            document.getElementById('CreditScore').value = '';
+            return 0;
+        }
+
+        var age = parseInt(document.getElementById('Age').value) || 0;
+        var income = parseFloat(document.getElementById('Income').value) || 0;
+        var employment = document.getElementById('EmploymentType').value;
+        var education = document.getElementById('Education').value;
+
+        var score = 650;
+
+        // Age factor
+        if (age >= 25 && age <= 40) score += 30;
+        else if (age > 40 && age <= 55) score += 50;
+        else if (age > 55) score += 20;
+        else if (age < 25 && age >= 18) score -= 10;
+
+        // Income factor
+        if (income > 100000) score += 80;
+        else if (income > 75000) score += 60;
+        else if (income > 50000) score += 40;
+        else if (income > 30000) score += 20;
+        else if (income > 0 && income <= 30000) score += 10;
+
+        // Employment factor
+        if (employment == 'Full-time') score += 30;
+        else if (employment == 'Self-employed') score += 15;
+        else if (employment == 'Unemployed') score -= 30;
+        else if (employment == 'Part-time') score -= 10;
+
+        // Education factor
+        if (education == 'PhD' || education == "Master's") score += 20;
+        else if (education == "Bachelor's") score += 10;
+        else if (education == "High School") score -= 5;
+
+        // Ensure score is within range
+        score = Math.min(Math.max(score, 300), 850);
+
+        var creditScoreField = document.getElementById('CreditScore');
+        if (creditScoreField) {
+            creditScoreField.value = score;
+        }
+        return score;
+    }
+
+    function calculateDTI() {
+        var income = parseFloat(document.getElementById('Income').value) || 0;
+        var loanAmount = parseFloat(document.getElementById('LoanAmount').value) || 0;
+        var rate = parseFloat(document.getElementById('InterestRate').value) || 0;
+        var term = parseFloat(document.getElementById('LoanTerm').value) || 1;
+
+        // Only calculate if we have valid data
+        if (income <= 0 || loanAmount <= 0 || rate <= 0 || term <= 0) {
+            var dtiField = document.getElementById('DTIRatio');
+            if (dtiField) dtiField.value = '';
+            document.getElementById('dtiWarning').style.display = 'none';
+            document.getElementById('emiDisplay').style.display = 'none';
+            return;
+        }
+
+        var monthlyIncome = income / 12;
+        var monthlyRate = rate / 12 / 100;
+        var emi = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, term) / (Math.pow(1 + monthlyRate, term) - 1);
+        if (isNaN(emi)) emi = loanAmount / term;
+        var dti = monthlyIncome > 0 ? (emi / monthlyIncome) * 100 : 0;
+
+        var dtiField = document.getElementById('DTIRatio');
+        if (dtiField) {
+            dtiField.value = dti.toFixed(1) + '%';
+        }
+        document.getElementById('dtiWarning').style.display = dti > 50 ? 'block' : 'none';
+
+        if (emi > 0 && monthlyIncome > 0) {
+            document.getElementById('emiDisplay').style.display = 'block';
+            document.getElementById('emiValue').innerHTML = 'LKR ' + emi.toFixed(2);
+            document.getElementById('affordabilityValue').innerHTML = dti.toFixed(1) + '%';
+        } else {
+            document.getElementById('emiDisplay').style.display = 'none';
+        }
+    }
+
+    function calculateAll() {
+        calculateCreditScore();
+        calculateDTI();
+    }
+
+    // Add event listeners only if elements exist
+    document.addEventListener('DOMContentLoaded', function() {
+        var ageField = document.getElementById('Age');
+        var incomeField = document.getElementById('Income');
+        var employmentField = document.getElementById('EmploymentType');
+        var educationField = document.getElementById('Education');
+        var loanAmountField = document.getElementById('LoanAmount');
+        var interestRateField = document.getElementById('InterestRate');
+        var loanTermField = document.getElementById('LoanTerm');
+
+        if (ageField) ageField.addEventListener('input', calculateAll);
+        if (incomeField) incomeField.addEventListener('input', calculateAll);
+        if (employmentField) employmentField.addEventListener('change', calculateAll);
+        if (educationField) educationField.addEventListener('change', calculateAll);
+        if (loanAmountField) loanAmountField.addEventListener('input', calculateDTI);
+        if (interestRateField) interestRateField.addEventListener('input', calculateDTI);
+        if (loanTermField) loanTermField.addEventListener('input', calculateDTI);
+    });
+
+    function loadCustomer() {
+        var email = document.getElementById('CustomerEmail').value;
+        if (!email) {
+            document.getElementById('customerInfo').innerHTML = '<div class="alert alert-info">No email entered. Enter manually.</div>';
+            return;
+        }
+
+        fetch(`/Prediction/GetCustomerByEmail?email=${encodeURIComponent(email)}`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    document.getElementById('Income').value = d.annualIncome;
+                    document.getElementById('EmploymentType').value = d.employmentType;
+                    document.getElementById('MaritalStatus').value = d.maritalStatus;
+                    document.getElementById('customerInfo').innerHTML = `<div class="alert alert-success">✓ Loaded: ${d.fullName}</div>`;
+                    calculateAll();
+                } else {
+                    document.getElementById('customerInfo').innerHTML = '<div class="alert alert-warning">⚠️ Customer not found. Enter details manually.</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading customer:', error);
+                document.getElementById('customerInfo').innerHTML = '<div class="alert alert-danger">Error loading customer data</div>';
+            });
+    }
+</script>

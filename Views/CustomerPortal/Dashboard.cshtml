@@ -1,0 +1,390 @@
+﻿@{
+    ViewBag.Title = "Customer Dashboard";
+    var loanApplications = ViewBag.LoanApplications as List<LoanDefaultSystem.Models.LoanApplicationRequest>;
+    var notifications = ViewBag.Notifications as List<LoanDefaultSystem.Models.Notification>;
+    var bankRates = ViewBag.BankRates as List<LoanDefaultSystem.Models.BankRate>;
+    var customer = ViewBag.Customer as LoanDefaultSystem.Models.BankCustomer;
+    var financialHealthScore = ViewBag.FinancialHealthScore as int? ?? 50;
+    var healthStatus = ViewBag.HealthStatus as string ?? "Good Financial Health";
+}
+
+<div class="container-fluid">
+    <!-- Page Title -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-white">Welcome, @(customer?.FullName ?? "Customer")</h1>
+            <p class="text-white-50">Your personal loan dashboard</p>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center p-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 15px;">
+                <i class="bi bi-files" style="font-size: 2rem; color: white;"></i>
+                <h2 class="text-white mt-2">@(loanApplications?.Count ?? 0)</h2>
+                <p class="text-white-50 mb-0">Total Applications</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center p-3" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border: none; border-radius: 15px;">
+                <i class="bi bi-check-circle" style="font-size: 2rem; color: white;"></i>
+                <h2 class="text-white mt-2">@(loanApplications?.Count(l => l.Status == "Approved") ?? 0)</h2>
+                <p class="text-white-50 mb-0">Approved</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center p-3" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%); border: none; border-radius: 15px;">
+                <i class="bi bi-clock-history" style="font-size: 2rem; color: white;"></i>
+                <h2 class="text-white mt-2">@(loanApplications?.Count(l => l.Status == "Pending") ?? 0)</h2>
+                <p class="text-white-50 mb-0">Pending</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card text-center p-3" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border: none; border-radius: 15px;">
+                <i class="bi bi-x-circle" style="font-size: 2rem; color: white;"></i>
+                <h2 class="text-white mt-2">@(loanApplications?.Count(l => l.Status == "Rejected") ?? 0)</h2>
+                <p class="text-white-50 mb-0">Rejected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Health Score -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card p-4" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: none; border-radius: 20px;">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center">
+                        <i class="bi bi-shield-check" style="font-size: 3rem; color: #06ffa5;"></i>
+                        <h4 class="text-white mt-2">Financial Health</h4>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="progress" style="height: 35px; border-radius: 20px; background: rgba(255,255,255,0.2);">
+                            <div class="progress-bar bg-success" style="width: @financialHealthScore%; border-radius: 20px; font-size: 1rem; line-height: 35px;">
+                                @financialHealthScore%
+                            </div>
+                        </div>
+                        <p class="mt-3 mb-0 text-white">@healthStatus</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <i class="bi bi-graph-up" style="font-size: 2rem; color: #06ffa5;"></i>
+                        <p class="text-white-50 mb-0">Better than 65% of customers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    @if (notifications != null && notifications.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card p-4">
+                    <h5 class="mb-3"><i class="bi bi-bell-fill text-warning"></i> Notifications</h5>
+                    @foreach (var notif in notifications.Take(3))
+                    {
+                        <div class="alert alert-@(notif.Type == "Success" ? "success" : notif.Type == "Warning" ? "warning" : "info") mb-2">
+                            <strong>@notif.Title</strong>
+                            <p class="mb-0">@notif.Message</p>
+                            <small class="text-muted">@notif.CreatedAt.ToString("MMM dd, HH:mm")</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <!-- Left Sidebar - Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card p-4 mb-4">
+                <h5 class="mb-3"><i class="bi bi-lightning-charge-fill text-primary"></i> Quick Actions</h5>
+                <hr />
+                <div class="d-grid gap-2">
+                    <a href="/CustomerPortal/ApplyForLoan" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Apply for Loan
+                    </a>
+                    <a href="/CustomerPortal/LoanRates" class="btn btn-outline-primary">
+                        <i class="bi bi-percent"></i> View Loan Rates
+                    </a>
+                    <a href="/CustomerPortal/Messages" class="btn btn-outline-info">
+                        <i class="bi bi-chat-dots"></i> Message Officer
+                    </a>
+                    <a href="/CustomerPortal/Profile" class="btn btn-outline-secondary">
+                        <i class="bi bi-person"></i> Update Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Loan Eligibility Checker -->
+            <div class="card p-4 mb-4">
+                <h5 class="mb-3"><i class="bi bi-check-circle-fill text-info"></i> Loan Eligibility Check</h5>
+                <hr />
+                <div class="mb-3">
+                    <label class="form-label">Desired Loan Amount (LKR)</label>
+                    <input type="number" id="desiredAmount" class="form-control" placeholder="Enter amount" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Employment Type</label>
+                    <select id="eligibilityEmployment" class="form-select">
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Self-employed">Self-employed</option>
+                        <option value="Unemployed">Unemployed</option>
+                    </select>
+                </div>
+                <button class="btn btn-info w-100" onclick="checkEligibility()">
+                    <i class="bi bi-search"></i> Check Eligibility
+                </button>
+                <div id="eligibilityResult" class="mt-3" style="display:none;"></div>
+            </div>
+
+            <!-- EMI Calculator -->
+            <div class="card p-4">
+                <h5 class="mb-3"><i class="bi bi-calculator-fill text-success"></i> EMI Calculator</h5>
+                <hr />
+                <div class="mb-3">
+                    <label class="form-label">Loan Amount (LKR)</label>
+                    <input type="number" id="emiLoanAmount" class="form-control" placeholder="Enter amount" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Interest Rate (%)</label>
+                    <input type="number" id="emiRate" class="form-control" placeholder="Enter rate" value="12" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tenure (Months)</label>
+                    <input type="number" id="emiTenure" class="form-control" placeholder="Enter months" />
+                </div>
+                <button class="btn btn-success w-100" onclick="calculateEMI()">Calculate EMI</button>
+                <div id="emiResult" class="mt-3 alert alert-info" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Right Content - Loan Applications as Cards -->
+        <div class="col-lg-8 mb-4">
+            <div class="card p-4">
+                <h5 class="mb-3"><i class="bi bi-file-text-fill text-primary"></i> Your Loan Applications</h5>
+                <hr />
+
+                @if (loanApplications != null && loanApplications.Any())
+                {
+                    foreach (var app in loanApplications.OrderByDescending(a => a.AppliedDate))
+                    {
+                        <div class="card mb-3" style="border: 1px solid #e0e0e0; border-radius: 12px;">
+                            <div class="card-body p-3">
+                                <div class="row">
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <small class="text-muted">Application Date</small>
+                                        <p class="fw-bold mb-0">@app.AppliedDate.ToString("MMM dd, yyyy")</p>
+                                    </div>
+                                    <div class="col-6 col-md-2 mb-2">
+                                        <small class="text-muted">Amount</small>
+                                        <p class="fw-bold text-primary mb-0">Rs @app.LoanAmount.ToString("N0")</p>
+                                    </div>
+                                    <div class="col-6 col-md-2 mb-2">
+                                        <small class="text-muted">Purpose</small>
+                                        <p class="fw-bold mb-0">@app.LoanPurpose</p>
+                                    </div>
+                                    <div class="col-6 col-md-2 mb-2">
+                                        <small class="text-muted">Interest Rate</small>
+                                        @if (app.Status == "Approved")
+                                        {
+                                            <p class="fw-bold text-success mb-0">@app.SuggestedInterestRate.ToString("F2")%</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="fw-bold text-muted mb-0">@app.SuggestedInterestRate.ToString("F2")%</p>
+                                        }
+                                    </div>
+                                    <div class="col-12 col-md-3 mb-2">
+                                        <small class="text-muted">Status</small>
+                                        <div>
+                                            @if (app.Status == "Approved")
+                                            {
+                                                <span class="badge bg-success">Approved</span>
+                                            }
+                                            else if (app.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                            else if (app.Status == "Rejected")
+                                            {
+                                                <span class="badge bg-danger">Rejected</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-12 text-end">
+                                        <a href="/CustomerPortal/TrackApplication/@app.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Track Application
+                                        </a>
+                                    </div>
+                                </div>
+                                @if (app.Status == "Rejected" && !string.IsNullOrEmpty(app.RejectionReason))
+                                {
+                                    <div class="row mt-2">
+                                        <div class="col-12">
+                                            <div class="alert alert-danger mb-0 py-1">
+                                                <small><i class="bi bi-info-circle"></i> @app.RejectionReason</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <h5 class="mt-3">No Loan Applications</h5>
+                        <p class="text-muted">You haven't applied for any loan yet.</p>
+                        <a href="/CustomerPortal/ApplyForLoan" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Apply Now
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card p-4 mt-4">
+                <h5 class="mb-3"><i class="bi bi-clock-history"></i> Recent Activity</h5>
+                <hr />
+                @if (loanApplications != null && loanApplications.Any())
+                {
+                    foreach (var activity in loanApplications.OrderByDescending(a => a.AppliedDate).Take(3))
+                    {
+                        <div class="d-flex align-items-center mb-3 pb-2 border-bottom">
+                            <div class="me-3">
+                                @if (activity.Status == "Approved")
+                                {
+                                    <i class="bi bi-check-circle-fill text-success" style="font-size: 1.5rem;"></i>
+                                }
+                                else if (activity.Status == "Pending")
+                                {
+                                    <i class="bi bi-clock-fill text-warning" style="font-size: 1.5rem;"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-x-circle-fill text-danger" style="font-size: 1.5rem;"></i>
+                                }
+                            </div>
+                            <div class="flex-grow-1">
+                                <strong>@activity.LoanPurpose Loan</strong>
+                                <div class="small text-muted">Amount: Rs @activity.LoanAmount.ToString("N0")</div>
+                                <small class="text-muted">@activity.AppliedDate.ToString("MMM dd, yyyy HH:mm")</small>
+                            </div>
+                            <span class="badge bg-@(activity.Status == "Approved" ? "success" : activity.Status == "Pending" ? "warning" : "danger")">
+                                @activity.Status
+                            </span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3">No recent activity</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Rates -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card p-4">
+                <h5 class="mb-3"><i class="bi bi-bank2"></i> Current Bank Rates</h5>
+                <hr />
+                <div class="row">
+                    @if (bankRates != null)
+                    {
+                        var loanRates = bankRates.Where(r => r.RateType == "Loan").ToList();
+                        if (loanRates.Any())
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="alert alert-primary">
+                                    <strong><i class="bi bi-graph-up"></i> Loan Rates</strong><br />
+                                    @foreach (var rate in loanRates)
+                                    {
+                                        <text>• @rate.Category: <strong>@rate.InterestRate.ToString("F2")%</strong><br /></text>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateEMI() {
+        var amount = parseFloat(document.getElementById('emiLoanAmount').value);
+        var rate = parseFloat(document.getElementById('emiRate').value);
+        var tenure = parseFloat(document.getElementById('emiTenure').value);
+
+        if (isNaN(amount) || isNaN(rate) || isNaN(tenure) || amount <= 0 || tenure <= 0) {
+            alert('Please enter valid values');
+            return;
+        }
+
+        var monthlyRate = rate / 12 / 100;
+        var emi = amount * monthlyRate * Math.pow(1 + monthlyRate, tenure) / (Math.pow(1 + monthlyRate, tenure) - 1);
+        var totalPayment = emi * tenure;
+        var totalInterest = totalPayment - amount;
+
+        document.getElementById('emiResult').innerHTML = `
+            <strong>Monthly EMI:</strong> Rs ${emi.toFixed(2)}<br />
+            <strong>Total Payment:</strong> Rs ${totalPayment.toFixed(2)}<br />
+            <strong>Total Interest:</strong> Rs ${totalInterest.toFixed(2)}
+        `;
+        document.getElementById('emiResult').style.display = 'block';
+    }
+
+    function checkEligibility() {
+        var desiredAmount = parseFloat(document.getElementById('desiredAmount').value);
+        var employmentType = document.getElementById('eligibilityEmployment').value;
+        var annualIncome = @(customer?.AnnualIncome ?? 0);
+        var creditScore = "@(customer?.CreditScoreBand ?? "Fair")";
+
+        if (isNaN(desiredAmount) || desiredAmount <= 0) {
+            alert('Please enter a valid loan amount');
+            return;
+        }
+
+        var maxEligible = annualIncome * 3;
+        var eligibilityMessage = '';
+        var eligibilityClass = '';
+
+        if (employmentType == 'Unemployed') {
+            eligibilityMessage = '❌ Unemployed applicants are not eligible for loans.';
+            eligibilityClass = 'alert-danger';
+        } else if (desiredAmount > maxEligible) {
+            eligibilityMessage = `❌ You are not eligible for Rs ${desiredAmount.toFixed(2)}. Maximum eligible amount is Rs ${maxEligible.toFixed(2)}.`;
+            eligibilityClass = 'alert-danger';
+        } else if (creditScore == 'Poor') {
+            eligibilityMessage = `⚠️ Your credit score is Poor. You may have limited options. Maximum eligible: Rs ${(maxEligible * 0.5).toFixed(2)}`;
+            eligibilityClass = 'alert-warning';
+        } else {
+            eligibilityMessage = `✅ Congratulations! You are eligible for Rs ${desiredAmount.toFixed(2)}!<br />
+                                  <small>Based on your annual income of Rs ${annualIncome.toFixed(2)} and credit score: ${creditScore}</small>`;
+            eligibilityClass = 'alert-success';
+        }
+
+        document.getElementById('eligibilityResult').innerHTML = `<div class="alert ${eligibilityClass}">${eligibilityMessage}</div>`;
+        document.getElementById('eligibilityResult').style.display = 'block';
+    }
+</script>

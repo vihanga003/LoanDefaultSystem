@@ -1,0 +1,183 @@
+﻿@{
+    ViewBag.Title = "Messages";
+    var officers = ViewBag.Officers as List<LoanDefaultSystem.Models.ApplicationUser> ?? new List<LoanDefaultSystem.Models.ApplicationUser>();
+    var currentUserId = ViewBag.CurrentUserId as string;
+    var customer = ViewBag.Customer as LoanDefaultSystem.Models.BankCustomer;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-chat-dots"></i> Messages with Credit Officers</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 border-end">
+                            <h5>Credit Officers</h5>
+                            <div class="mb-3">
+                                <input type="text" id="searchOfficer" class="form-control" placeholder="Search officers..." />
+                            </div>
+                            <div id="officersList" style="max-height: 500px; overflow-y: auto;">
+                                @foreach (var officer in officers)
+                                {
+                                    <div class="officer-item p-3 mb-2 border rounded" data-officer-id="@officer.Id" data-officer-name="@officer.FullName" style="cursor: pointer;">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                                <span class="text-white fw-bold">@(officer.FullName.Substring(0, 1).ToUpper())</span>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">@officer.FullName</h6>
+                                                <small class="text-muted">@officer.Email</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div id="chatArea" style="display: none;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 id="selectedOfficerName"></h5>
+                                </div>
+                                <div id="messagesContainer" style="height: 400px; overflow-y: auto; background: #f8f9fa; border-radius: 10px; padding: 15px;">
+                                    <div class="text-center text-muted">Select an officer to start messaging</div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="input-group">
+                                        <input type="text" id="messageInput" class="form-control" placeholder="Type your message..." />
+                                        <button class="btn btn-primary" onclick="sendMessage()">
+                                            <i class="bi bi-send"></i> Send
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="noChatSelected" class="text-center py-5">
+                                <i class="bi bi-chat" style="font-size: 4rem; color: #ccc;"></i>
+                                <p class="mt-3">Select a credit officer to start messaging</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    let currentOfficerId = null;
+    let currentOfficerName = null;
+    let refreshInterval = null;
+    let currentUserId = '@currentUserId';
+
+    function loadMessages(officerId, officerName) {
+        currentOfficerId = officerId;
+        currentOfficerName = officerName;
+
+        document.getElementById('selectedOfficerName').innerText = officerName;
+        document.getElementById('chatArea').style.display = 'block';
+        document.getElementById('noChatSelected').style.display = 'none';
+
+        fetch(`/CustomerPortal/GetMessagesWithOfficer?officerId=${officerId}`)
+            .then(response => response.json())
+            .then(data => {
+                renderMessages(data);
+                scrollToBottom();
+            });
+    }
+
+    function renderMessages(messages) {
+        const container = document.getElementById('messagesContainer');
+        if (!messages || messages.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted">No messages yet. Start a conversation!</div>';
+            return;
+        }
+
+        container.innerHTML = '';
+        messages.forEach(msg => {
+            const isSent = msg.senderId === currentUserId;
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `d-flex ${isSent ? 'justify-content-end' : 'justify-content-start'} mb-3`;
+            messageDiv.innerHTML = `
+                <div class="${isSent ? 'bg-primary text-white' : 'bg-light'}" style="max-width: 70%; padding: 10px 15px; border-radius: 15px;">
+                    <div>${escapeHtml(msg.message)}</div>
+                    <small class="${isSent ? 'text-white-50' : 'text-muted'}">${new Date(msg.sentAt).toLocaleString()}</small>
+                </div>
+            `;
+            container.appendChild(messageDiv);
+        });
+        scrollToBottom();
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const message = input.value.trim();
+
+        if (!message || !currentOfficerId) return;
+
+        fetch('/CustomerPortal/SendMessageToOfficer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                receiverId: currentOfficerId,
+                message: message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                input.value = '';
+                loadMessages(currentOfficerId, currentOfficerName);
+            } else {
+                alert('Error sending message: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending message');
+        });
+    }
+
+    function scrollToBottom() {
+        const container = document.getElementById('messagesContainer');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Auto-refresh messages
+    if (refreshInterval) clearInterval(refreshInterval);
+    refreshInterval = setInterval(() => {
+        if (currentOfficerId) {
+            loadMessages(currentOfficerId, currentOfficerName);
+        }
+    }, 5000);
+
+    // Officer click handler
+    document.querySelectorAll('.officer-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.officer-item').forEach(c => c.classList.remove('bg-light'));
+            this.classList.add('bg-light');
+            const officerId = this.dataset.officerId;
+            const officerName = this.dataset.officerName;
+            loadMessages(officerId, officerName);
+        });
+    });
+
+    // Search officers
+    document.getElementById('searchOfficer').addEventListener('input', function(e) {
+        const search = e.target.value.toLowerCase();
+        document.querySelectorAll('.officer-item').forEach(item => {
+            const name = item.dataset.officerName.toLowerCase();
+            item.style.display = name.includes(search) ? 'block' : 'none';
+        });
+    });
+</script>
